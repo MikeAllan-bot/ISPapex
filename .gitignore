@@ -1,0 +1,80 @@
+# Root .gitignore for ISPapex polyrepo
+# Ignore OS and editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*.bak
+*.tmp
+*.log
+
+# Ignore Cursor and VSCode config
+.cursor/
+.vscode/
+.idea/
+
+# Ignore Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Ignore node_modules globally (should be in submodules too)
+node_modules/
+
+# Ignore environment files
+.env
+.env.*
+
+# Ignore build and dist artifacts
+/dist/
+/build/
+
+# Ignore submodule .git directories
+backend/.git/
+frontend/.git/ 
+echo "venv/" >> .gitignore
+echo "backend/venv/" >> .gitignore
+echo "*.pyc" >> .gitignore
+echo "__pycache__/" >> .gitignore
+venv/
+backend/venv/
+*.pyc
+__pycache__/
+
+cat >> .gitignore << 'EOF'
+
+# Python virtual environments
+venv/
+backend/venv/
+frontend/venv/
+.venv/
+backend/.venv/
+frontend/.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Node modules
+node_modules/
+frontend/node_modules/
+
+# Build artifacts
+dist/
+build/
+*.egg-info/
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+EOF

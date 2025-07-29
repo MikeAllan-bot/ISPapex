@@ -1,0 +1,192 @@
+groups:
+  - name: isp-management-alerts
+    rules:
+      # High-level service alerts
+      - alert: ServiceDown
+        expr: up{job=~"isp-backend|isp-frontend|postgresql|redis"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Service {{ $labels.job }} is down"
+          description: "Service {{ $labels.job }} has been down for more than 1 minute."
+
+      # Backend API alerts
+      - alert: HighAPIResponseTime
+        expr: histogram_quantile(0.95, http_request_duration_seconds_bucket{job="isp-backend"}) > 2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High API response time"
+          description: "95th percentile API response time is {{ $value }}s for the last 5 minutes."
+
+      - alert: HighAPIErrorRate
+        expr: rate(http_requests_total{job="isp-backend",status=~"5.."}[5m]) / rate(http_requests_total{job="isp-backend"}[5m]) > 0.05
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High API error rate"
+          description: "API error rate is {{ $value | humanizePercentage }} for the last 5 minutes."
+
+      # Database alerts
+      - alert: PostgreSQLDown
+        expr: up{job="postgresql"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "PostgreSQL database is down"
+          description: "PostgreSQL database has been down for more than 1 minute."
+
+      - alert: PostgreSQLTooManyConnections
+        expr: pg_stat_database_numbackends / pg_settings_max_connections > 0.8
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "PostgreSQL has too many connections"
+          description: "PostgreSQL has {{ $value | humanizePercentage }} connections, which is more than 80% of max connections."
+
+      - alert: PostgreSQLSlowQueries
+        expr: rate(pg_stat_database_tup_returned[5m]) / rate(pg_stat_database_tup_fetched[5m]) < 0.9
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "PostgreSQL has slow queries"
+          description: "PostgreSQL query efficiency is {{ $value | humanizePercentage }}."
+
+      # Redis alerts
+      - alert: RedisDown
+        expr: up{job="redis"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Redis is down"
+          description: "Redis has been down for more than 1 minute."
+
+      - alert: RedisHighMemoryUsage
+        expr: redis_memory_used_bytes / redis_memory_max_bytes > 0.9
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Redis memory usage is high"
+          description: "Redis memory usage is {{ $value | humanizePercentage }}."
+
+      # System resource alerts
+      - alert: HighCPUUsage
+        expr: 100 - (avg by(instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage detected"
+          description: "CPU usage is {{ $value | humanizePercentage }} on {{ $labels.instance }}."
+
+      - alert: HighMemoryUsage
+        expr: (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes > 0.9
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High memory usage detected"
+          description: "Memory usage is {{ $value | humanizePercentage }} on {{ $labels.instance }}."
+
+      - alert: DiskSpaceLow
+        expr: (node_filesystem_avail_bytes / node_filesystem_size_bytes) < 0.1
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Disk space is low"
+          description: "Disk space is {{ $value | humanizePercentage }} available on {{ $labels.instance }} at {{ $labels.mountpoint }}."
+
+      # Business logic alerts
+      - alert: PaymentProcessingDown
+        expr: isp_payment_processing_status == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Payment processing is down"
+          description: "M-Pesa payment processing has been down for more than 2 minutes."
+
+      - alert: HighPaymentFailureRate
+        expr: rate(isp_payments_failed_total[10m]) / rate(isp_payments_total[10m]) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High payment failure rate"
+          description: "Payment failure rate is {{ $value | humanizePercentage }} for the last 10 minutes."
+
+      - alert: SMSServiceDown
+        expr: isp_sms_service_status == 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "SMS service is down"
+          description: "SMS service has been down for more than 2 minutes."
+
+      - alert: WhatsAppServiceDown
+        expr: isp_whatsapp_service_status == 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "WhatsApp service is down"
+          description: "WhatsApp service has been down for more than 2 minutes."
+
+      # Network and connectivity alerts
+      - alert: ExternalAPIDown
+        expr: isp_external_api_status{service=~"mpesa|africas_talking|whatsapp"} == 0
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "External API service is down"
+          description: "{{ $labels.service }} API has been down for more than 3 minutes."
+
+      - alert: HighNetworkLatency
+        expr: isp_network_latency_seconds > 0.5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High network latency detected"
+          description: "Network latency is {{ $value }}s to {{ $labels.target }}."
+
+  - name: isp-business-alerts
+    rules:
+      # Business KPI alerts
+      - alert: LowCustomerSatisfaction
+        expr: isp_customer_satisfaction_score < 3.5
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Customer satisfaction is low"
+          description: "Average customer satisfaction score is {{ $value }} (below 3.5)."
+
+      - alert: HighCustomerChurn
+        expr: rate(isp_customers_churned_total[24h]) > 0.05
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "High customer churn rate detected"
+          description: "Customer churn rate is {{ $value | humanizePercentage }} in the last 24 hours."
+
+      - alert: RevenueDecline
+        expr: (isp_revenue_total - isp_revenue_total offset 30d) / isp_revenue_total offset 30d < -0.1
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "Revenue decline detected"
+          description: "Revenue has declined by {{ $value | humanizePercentage }} compared to 30 days ago." 
