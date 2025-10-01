@@ -109,7 +109,7 @@ See `frontend/README.md` for detailed feature and phase-by-phase changelog.
 
 ## 👤 Author
 
-- [Mike399-A](https://github.com/Mike399-A)
+- [MikeAllan-bot](https://github.com/MikeAllan-bot)
 
 ---
 
