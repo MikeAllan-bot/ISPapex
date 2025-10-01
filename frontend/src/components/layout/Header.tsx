@@ -28,11 +28,11 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
   }
 
   return (
-    <div className="relative z-10 flex-shrink-0 flex h-16 bg-slate-800 shadow-lg border-b border-slate-700">
+    <div className="relative z-10 flex-shrink-0 flex h-16 bg-white dark:bg-slate-900 shadow">
       {/* Mobile menu button */}
       <button
         type="button"
-        className="px-4 border-r border-slate-700 text-gray-300 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500 lg:hidden hover:text-white"
+        className="px-4 text-[#2F3A5F] dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[#7C8CF8] lg:hidden hover:text-[#1F2A48] dark:hover:text-white"
         onClick={onMenuClick}
       >
         <span className="sr-only">Open sidebar</span>
@@ -56,17 +56,31 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
       <div className="flex-1 px-4 flex justify-between">
         {/* Left side - Search or breadcrumbs could go here */}
         <div className="flex-1 flex items-center">
-          <h1 className="text-lg font-semibold text-white lg:hidden">
+          <h1 className="text-lg font-semibold text-[#2F3A5F] dark:text-white lg:hidden">
             ISP Management
           </h1>
         </div>
 
-        {/* Right side - User menu */}
+        {/* Right side - Theme toggle + User menu */}
         <div className="ml-4 flex items-center md:ml-6">
+          {/* Theme toggle */}
+          <button
+            type="button"
+            className="mr-3 px-3 py-1 rounded-full text-xs border border-[#E3EAF2] dark:border-slate-700 text-[#2F3A5F] dark:text-slate-200 hover:bg-[#F0F4F8] dark:hover:bg-slate-800"
+            onClick={() => {
+              const root = document.documentElement
+              root.classList.toggle('dark')
+              try {
+                localStorage.setItem('theme', root.classList.contains('dark') ? 'dark' : 'light')
+              } catch {}
+            }}
+          >
+            Toggle Theme
+          </button>
           {/* Notifications button */}
           <button
             type="button"
-            className="bg-slate-800 p-1 rounded-full text-gray-300 hover:text-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+            className="bg-transparent p-1 rounded-full text-[#2F3A5F] dark:text-slate-200 hover:text-[#1F2A48] dark:hover:text-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#7C8CF8]"
           >
             <span className="sr-only">View notifications</span>
             <svg
@@ -95,12 +109,12 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
                 onClick={() => setIsDropdownOpen(!isDropdownOpen)}
               >
                 <span className="sr-only">Open user menu</span>
-                <div className="h-8 w-8 rounded-full bg-blue-500 flex items-center justify-center">
-                  <span className="text-sm font-medium text-white">
+              <div className="h-8 w-8 rounded-full bg-[#7C8CF8] flex items-center justify-center">
+                <span className="text-sm font-medium text-white">
                     {user?.firstName?.[0] || user?.username?.[0] || 'A'}
                   </span>
                 </div>
-                <span className="ml-3 text-gray-300 text-sm font-medium lg:block">
+              <span className="ml-3 text-[#2F3A5F] dark:text-slate-200 text-sm font-medium lg:block">
                   <span className="sr-only">Open user menu for </span>
                   {user?.firstName ? `${user.firstName} ${user.lastName}` : user?.username}
                 </span>
@@ -122,18 +136,19 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
 
             {/* Dropdown menu */}
             {isDropdownOpen && (
-              <div className="origin-top-right absolute right-0 mt-2 w-48 rounded-md shadow-lg py-1 bg-slate-700 ring-1 ring-black ring-opacity-5 focus:outline-none">
-                <div className="px-4 py-2 text-sm text-gray-300 border-b border-slate-600">
-                  <p className="font-medium text-white">{user?.firstName ? `${user.firstName} ${user.lastName}` : user?.username}</p>
-                  <p className="text-gray-400">{user?.email}</p>
-                  <p className="text-xs text-gray-500 capitalize">{user?.role} User</p>
+              <div className="origin-top-right absolute right-0 mt-2 w-48 rounded-md shadow-lg py-1 bg-white dark:bg-slate-800 ring-1 ring-black/5 focus:outline-none">
+                <div className="px-4 py-2 text-sm text-[#2F3A5F] dark:text-slate-200 border-b border-[#E3EAF2] dark:border-slate-700">
+                  <p className="font-medium text-[#1F2A48] dark:text-white">{user?.firstName ? `${user.firstName} ${user.lastName}` : user?.username}</p>
+                  <p className="text-[#6B7280] dark:text-slate-300">{user?.email}</p>
+                  <p className="text-xs text-[#94A3B8] dark:text-slate-400 capitalize">{user?.role} User</p>
                 </div>
                 
                 <a
-                  href="#"
-                  className="block px-4 py-2 text-sm text-gray-300 hover:bg-slate-600 hover:text-white"
+                  href="/settings"
+                  className="block px-4 py-2 text-sm text-[#2F3A5F] dark:text-slate-200 hover:bg-[#F0F4F8] dark:hover:bg-slate-700 hover:text-[#1F2A48] dark:hover:text-white"
                   onClick={(e) => {
                     e.preventDefault()
+                    window.location.href = '/settings'
                     setIsDropdownOpen(false)
                   }}
                 >
@@ -141,10 +156,11 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
                 </a>
                 
                 <a
-                  href="#"
-                  className="block px-4 py-2 text-sm text-gray-300 hover:bg-slate-600 hover:text-white"
+                  href="/settings"
+                  className="block px-4 py-2 text-sm text-[#2F3A5F] dark:text-slate-200 hover:bg-[#F0F4F8] dark:hover:bg-slate-700 hover:text-[#1F2A48] dark:hover:text-white"
                   onClick={(e) => {
                     e.preventDefault()
+                    window.location.href = '/settings'
                     setIsDropdownOpen(false)
                   }}
                 >
@@ -153,7 +169,7 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
                 
                 <button
                   type="button"
-                  className="block w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-slate-600 hover:text-white"
+                  className="block w-full text-left px-4 py-2 text-sm text-[#2F3A5F] dark:text-slate-200 hover:bg-[#F0F4F8] dark:hover:bg-slate-700 hover:text-[#1F2A48] dark:hover:text-white"
                   onClick={handleLogout}
                 >
                   Sign out

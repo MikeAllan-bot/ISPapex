@@ -7,7 +7,7 @@ const Layout: React.FC = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
   return (
-    <div className="min-h-screen bg-slate-900 flex">
+    <div className="min-h-screen bg-[#FAFBFF] flex">
       {/* Mobile sidebar overlay */}
       {sidebarOpen && (
         <div 
@@ -27,9 +27,9 @@ const Layout: React.FC = () => {
         <Header onMenuClick={() => setSidebarOpen(true)} />
 
         {/* Page content */}
-        <main className="flex-1 bg-slate-900">
+        <main className="flex-1 bg-transparent">
           <div className="py-6">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="max-w-7xl mx-auto px-9 sm:px-11 lg:pr-9 lg:pl-0">
               <Outlet />
             </div>
           </div>

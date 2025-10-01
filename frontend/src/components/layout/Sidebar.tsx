@@ -191,17 +191,17 @@ const Sidebar: React.FC = () => {
   const filteredNavigation = navigation.filter(item => hasRequiredRole(item.requiredRole))
 
   return (
-    <div className="flex flex-col w-64 h-screen bg-slate-800 border-r border-slate-700">
+    <div className="flex flex-col  w-80 h-full bg-[#F0F4F8] dark:bg-slate-900">
       {/* Logo */}
-      <div className="flex items-center h-16 px-6 border-b border-slate-700 flex-shrink-0">
+      <div className="flex items-center h-16 px-6 border-b border-[#E3EAF2] dark:border-slate-700 flex-shrink-0">
         <div className="flex items-center">
-          <Shield className="h-8 w-8 text-blue-400" />
-          <span className="ml-3 text-lg font-semibold text-white">ISP Admin</span>
+          <Shield className="h-8 w-8 text-[#7C8CF8]" />
+          <span className="ml-3 text-lg font-semibold text-[#2F3A5F] dark:text-white">Mike Apex</span>
         </div>
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
+      <nav className="flex-1 flex flex-col justify-evenly px-4 py-4 space-y-2 overflow-y-auto">
         {filteredNavigation.map((item) => {
           const Icon = item.icon
           return (
@@ -209,14 +209,14 @@ const Sidebar: React.FC = () => {
               key={item.name}
               to={item.href}
               className={({ isActive }) =>
-                `flex items-center px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                `flex items-center px-4 py-3 rounded-md text-base font-medium transition-colors ${
                   isActive
-                    ? 'bg-blue-600 text-white'
-                    : 'text-gray-300 hover:bg-slate-700 hover:text-white'
+                    ? 'bg-[#CFE3FF] text-[#2F3A5F] dark:bg-slate-800 dark:text-white'
+                    : 'text-[#56627A] hover:bg-[#E7F0FF] hover:text-[#2F3A5F] dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
                 }`
               }
             >
-              <Icon className="mr-3 h-5 w-5" />
+              <Icon className="mr-3 h-6 w-6 text-[#7C8CF8]" />
               {item.name}
             </NavLink>
           )
@@ -224,18 +224,18 @@ const Sidebar: React.FC = () => {
       </nav>
 
       {/* User info */}
-      <div className="border-t border-slate-700 p-4 flex-shrink-0">
+      <div className="border-t border-[#E3EAF2] dark:border-slate-700 p-4 flex-shrink-0">
         <div className="flex items-center">
           <div className="flex-shrink-0">
-            <div className="h-8 w-8 rounded-full bg-slate-600 flex items-center justify-center">
-              <span className="text-sm font-medium text-white">
-                {user?.username?.charAt(0).toUpperCase() || 'U'}
+            <div className="h-8 w-8 rounded-full bg-[#CFE3FF] dark:bg-slate-800 flex items-center justify-center">
+              <span className="text-sm font-medium text-[#2F3A5F] dark:text-white">
+                {(user?.firstName?.charAt(0) || user?.username?.charAt(0) || 'U').toUpperCase()}
               </span>
             </div>
           </div>
           <div className="ml-3">
-            <p className="text-sm font-medium text-white">{user?.username || 'User'}</p>
-            <p className="text-xs text-gray-400 capitalize">{user?.role || 'viewer'}</p>
+            <p className="text-sm font-medium text-[#2F3A5F] dark:text-white">{user?.firstName ? `${user.firstName} ${user.lastName ?? ''}`.trim() : (user?.username || 'User')}</p>
+            <p className="text-xs text-[#6B7280] dark:text-slate-300 capitalize">{user?.role || 'viewer'}</p>
           </div>
         </div>
       </div>

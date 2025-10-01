@@ -24,6 +24,7 @@ import {
 } from '../types'
 import { usePersistentDataStore } from '../store/persistentDataStore'
 import { useCustomerAuthStore } from '../store/customerAuthStore'
+import { useActivityLogStore } from '../store/activityLogStore'
 
 // Base configuration
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1'
@@ -43,6 +44,37 @@ const getCustomerAuthStore = () => {
 const initializePersistentData = () => {
   const store = getPersistentStore()
   store.initializeWithDefaults()
+}
+
+// Activity log helper
+const addActivity = (
+  params: {
+    action: string
+    entityType: string
+    entityId?: string | null
+    entityName?: string | null
+    description: string
+    severity?: 'info' | 'warning' | 'error' | 'success'
+    metadata?: Record<string, any>
+  }
+) => {
+  try {
+    const addLog = useActivityLogStore.getState().addLog
+    const customerAuth = getCustomerAuthStore()
+    addLog({
+      userId: customerAuth.customer?.id || null,
+      userName: customerAuth.customer ? `${customerAuth.customer.firstName} ${customerAuth.customer.lastName ?? ''}`.trim() : 'Admin',
+      userRole: customerAuth.customer ? 'customer' : 'admin',
+      action: params.action,
+      entityType: params.entityType,
+      entityId: params.entityId ?? null,
+      entityName: params.entityName ?? null,
+      description: params.description,
+      severity: params.severity || 'info',
+      source: 'web',
+      metadata: params.metadata
+    })
+  } catch {}
 }
 
 // Mock data for development
@@ -518,6 +550,15 @@ class ApiService {
       
       // Update customer auth store with new customer
       customerAuthStore.addCustomer?.(customerUser)
+
+      addActivity({
+        action: 'customer_created',
+        entityType: 'customer',
+        entityId: newCustomer.id,
+        entityName: `${newCustomer.firstName} ${newCustomer.lastName}`.trim(),
+        description: `Created customer ${newCustomer.customerCode}`,
+        severity: 'success'
+      })
       
       return {
         success: true,
@@ -548,6 +589,15 @@ class ApiService {
       }
       
       store.updateCustomer(id, updatedCustomer)
+
+      addActivity({
+        action: 'customer_updated',
+        entityType: 'customer',
+        entityId: id,
+        entityName: `${updatedCustomer.firstName} ${updatedCustomer.lastName}`.trim(),
+        description: `Updated customer ${updatedCustomer.customerCode}`,
+        severity: 'info'
+      })
       
       return {
         success: true,
@@ -572,6 +622,14 @@ class ApiService {
       }
       
       store.deleteCustomer(id)
+
+      addActivity({
+        action: 'customer_deleted',
+        entityType: 'customer',
+        entityId: id,
+        description: 'Deleted customer',
+        severity: 'warning'
+      })
       
       return {
         success: true,

@@ -51,6 +51,7 @@ const Dashboard: React.FC = () => {
   const [refreshing, setRefreshing] = useState(false)
   const [autoRefresh, setAutoRefresh] = useState(true)
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
+  const [showAdvanced, setShowAdvanced] = useState(false)
   const [showFilters, setShowFilters] = useState(false)
   const [widgets, setWidgets] = useState<DashboardWidget[]>([
     { id: 'metrics', title: 'Key Metrics', visible: true, order: 1, size: 'large' },
@@ -184,7 +185,7 @@ const Dashboard: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Enhanced Header with Controls */}
+      {/* Header with Controls */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-white">Admin Dashboard</h1>
@@ -232,6 +233,15 @@ const Dashboard: React.FC = () => {
             className={`p-2 rounded-lg border ${autoRefresh ? 'bg-green-600 border-green-500 text-white' : 'border-slate-600 text-gray-400 hover:text-white'}`}
           >
             <Clock className="w-4 h-4" />
+          </button>
+
+          {/* Essentials/Advanced toggle */}
+          <button
+            onClick={() => setShowAdvanced(!showAdvanced)}
+            className={`px-3 py-2 rounded-lg border ${showAdvanced ? 'border-slate-600 text-gray-300 hover:text-white' : 'bg-blue-600 border-blue-500 text-white'}`}
+            title={showAdvanced ? 'Hide advanced widgets' : 'Show advanced widgets'}
+          >
+            {showAdvanced ? 'Advanced' : 'Essentials'}
           </button>
 
           {/* Manual refresh */}
@@ -286,8 +296,8 @@ const Dashboard: React.FC = () => {
         )}
       </div>
 
-      {/* Key Metrics Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      {/* Key Metrics (Essentials) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {/* Total Customers */}
         <div className="bg-slate-800 border border-slate-700 rounded-lg p-6">
           <div className="flex items-center">
@@ -369,9 +379,9 @@ const Dashboard: React.FC = () => {
         </div>
       </div>
 
-      {/* Billing Performance Cards */}
+      {/* Billing Performance (Essentials) */}
       {billingStats && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {/* Total Invoices */}
           <div className="bg-slate-800 border border-slate-700 rounded-lg p-6">
             <div className="flex items-center">
@@ -454,7 +464,7 @@ const Dashboard: React.FC = () => {
         </div>
       )}
 
-      {/* Real-time Monitoring Widget */}
+      {/* Real-time Monitoring (Essentials) */}
       {visibleWidgets.find(w => w.id === 'realtime')?.visible && realtimeData && (
         <div className="bg-slate-800 border border-slate-700 rounded-lg p-6">
           <div className="flex items-center justify-between mb-4">
@@ -518,6 +528,7 @@ const Dashboard: React.FC = () => {
       )}
 
       {/* Advanced Analytics Row */}
+      {showAdvanced && (
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Enhanced Business Performance */}
         {visibleWidgets.find(w => w.id === 'performance')?.visible && (
@@ -693,8 +704,10 @@ const Dashboard: React.FC = () => {
           </div>
         )}
       </div>
+      )}
 
-      {/* Recent Activity & System Alerts */}
+      {/* Recent Activity & System Alerts (Advanced) */}
+      {showAdvanced && (
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Recent Activity Log */}
         {visibleWidgets.find(w => w.id === 'activity')?.visible && (
@@ -787,9 +800,10 @@ const Dashboard: React.FC = () => {
           </div>
         )}
       </div>
+      )}
 
-      {/* Enhanced System Status */}
-      {visibleWidgets.find(w => w.id === 'system')?.visible && (
+      {/* System Status (Advanced) */}
+      {showAdvanced && visibleWidgets.find(w => w.id === 'system')?.visible && (
         <div className="bg-slate-800 border border-slate-700 rounded-lg p-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-semibold text-white">System Health Status</h3>
@@ -868,7 +882,8 @@ const Dashboard: React.FC = () => {
         </div>
       )}
 
-      {/* Enhanced Quick Actions */}
+      {/* Quick Actions (Advanced) */}
+      {showAdvanced && (
       <div className="bg-slate-800 border border-slate-700 rounded-lg p-6">
         <h3 className="text-lg font-semibold text-white mb-4">Admin Quick Actions</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -905,6 +920,7 @@ const Dashboard: React.FC = () => {
           </button>
         </div>
       </div>
+      )}
 
       {/* Keyboard Shortcuts Help */}
       <div className="text-center py-4">

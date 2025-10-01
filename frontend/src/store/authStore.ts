@@ -140,8 +140,8 @@ async function mockLogin(credentials: LoginCredentials): Promise<LoginResponse> 
         username: 'admin',
         email: 'admin@isp.com',
         role: 'admin',
-        firstName: 'Admin',
-        lastName: 'User'
+        firstName: 'Mike',
+        lastName: 'Allan'
       },
       token: 'mock-jwt-token',
       refreshToken: 'mock-refresh-token'
@@ -163,7 +163,7 @@ async function mockVerifyToken(_token: string): Promise<User> {
     username: 'admin',
     email: 'admin@isp.com',
     role: 'admin',
-    firstName: 'Admin',
-    lastName: 'User'
+    firstName: 'Mike',
+    lastName: 'Allan'
   }
 } 

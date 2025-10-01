@@ -11,6 +11,7 @@ import {
   VisibilityState,
 } from '@tanstack/react-table'
 import { LoadingSpinner } from './LoadingSpinner'
+import { useActivityLogStore } from '../../store/activityLogStore'
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
@@ -43,11 +44,33 @@ export function DataTable<TData, TValue>({
   const [sorting, setSorting] = React.useState<SortingState>([])
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([])
   const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({})
+  const addLog = useActivityLogStore(state => state.addLog)
 
   const table = useReactTable({
     data,
     columns,
-    onSortingChange: setSorting,
+    onSortingChange: (updater) => {
+      // call original state setter
+      setSorting(typeof updater === 'function' ? (updater as any)(sorting) : updater)
+      try {
+        const next = typeof updater === 'function' ? (updater as any)(sorting) : updater
+        if (Array.isArray(next) && next[0]) {
+          const s = next[0]
+          addLog({
+            userId: null,
+            userName: 'System',
+            userRole: null,
+            action: 'table_sorted',
+            entityType: 'datatable',
+            entityId: null,
+            entityName: String(s.id),
+            description: `Table sorted by ${String(s.id)} (${s.desc ? 'desc' : 'asc'})`,
+            severity: 'info',
+            source: 'web'
+          })
+        }
+      } catch {}
+    },
     onColumnFiltersChange: setColumnFilters,
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),

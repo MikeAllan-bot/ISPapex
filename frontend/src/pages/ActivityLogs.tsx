@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import { useActivityLogStore } from '../store/activityLogStore'
 import {
   Activity,
   User,
@@ -48,6 +49,7 @@ interface ActivityFilter {
 }
 
 const ActivityLogs: React.FC = () => {
+  const activityStore = useActivityLogStore()
   const [logs, setLogs] = useState<ActivityLog[]>([])
   const [loading, setLoading] = useState(true)
   const [_error, setError] = useState<string | null>(null)
@@ -64,7 +66,7 @@ const ActivityLogs: React.FC = () => {
   const [_currentPage, _setCurrentPage] = useState(1)
   const [_pageSize] = useState(50)
 
-  // Mock activity logs data
+  // Mock baseline entries (seeded once if empty)
   const mockLogs: ActivityLog[] = [
     {
       id: '1',
@@ -171,8 +173,28 @@ const ActivityLogs: React.FC = () => {
   ]
 
   useEffect(() => {
+    // seed baseline logs only once when store empty
+    if (activityStore.logs.length === 0) {
+      mockLogs.forEach((l) => activityStore.addLog({
+        userId: l.userId,
+        userName: l.userName,
+        userRole: l.userRole,
+        action: l.action,
+        entityType: l.entityType,
+        entityId: l.entityId,
+        entityName: l.entityName,
+        description: l.description,
+        severity: l.severity,
+        source: l.source,
+        metadata: l.metadata
+      }))
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  useEffect(() => {
     fetchActivityLogs()
-  }, [filters, _currentPage])
+  }, [filters, _currentPage, activityStore.logs])
 
   const fetchActivityLogs = async () => {
     try {
@@ -180,10 +202,10 @@ const ActivityLogs: React.FC = () => {
       setError(null)
       
       // Simulate API call with filtering
-      await new Promise(resolve => setTimeout(resolve, 800))
-      
-      // Apply filters to mock data
-      let filteredLogs = [...mockLogs]
+      await new Promise(resolve => setTimeout(resolve, 300))
+
+      // Load from store
+      let filteredLogs = [...activityStore.logs]
       
       if (filters.severityFilter !== 'all') {
         filteredLogs = filteredLogs.filter(log => log.severity === filters.severityFilter)
